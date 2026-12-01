@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JanVaani — District Officer Triage Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center font-bold text-lg shadow">JV</div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">JanVaani — District Officer Portal</h1>
+          <p id="officerSubtitle" class="text-xs text-slate-300">District-Wise Government Grievance &amp; Verification Desk</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Portal Navigation">
+        <span class="px-3.5 py-2 rounded-lg text-xs font-bold bg-indigo-700/80 text-white border border-indigo-500/50">
+          Government Internal Portal
+        </span>
+        <button id="officerLogoutBtn" onclick="officerLogout()" class="hidden px-3.5 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition">
+          Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    <!-- OFFICER LOGIN GATE -->
+    <section id="officerLoginCard" class="max-w-lg mx-auto bg-white p-8 rounded-3xl shadow-md border border-slate-200 space-y-5">
+      <div class="space-y-1">
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          GOVERNMENT DISTRICT CREDENTIALS
+        </span>
+        <h2 class="text-2xl font-extrabold text-slate-900 pt-1">Officer Sign-In</h2>
+        <p class="text-xs text-slate-500">Sign in with your District Officer ID to view and resolve complaints routed to your district.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-700" for="officerIdInput">Officer ID</label>
+          <input id="officerIdInput" type="text" value="coimbatore_off"
+            class="w-full mt-1 px-3 py-2.5 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-700" for="officerPassInput">Password</label>
+          <input id="officerPassInput" type="password" value="demo123"
+            class="w-full mt-1 px-3 py-2.5 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <button onclick="loginOfficer()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">
+          Sign In to District Dashboard
+        </button>
+        <p id="officerLoginErr" class="text-xs text-rose-600 font-semibold hidden"></p>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 space-y-2">
+        <p class="text-xs font-semibold text-slate-500 uppercase">District Officer &amp; Admin Credentials</p>
+        <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1">
+          <div><strong>District Officers (Password: <code>demo123</code>):</strong> <code>coimbatore_off</code>, <code>chennai_off</code>, <code>madurai_off</code>, <code>bengaluru_off</code>, <code>delhi_off</code></div>
+          <div><strong>State Admin (All Districts):</strong> <code>admin</code> / <code>admin123</code></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="quickFillOfficer('coimbatore_off', 'demo123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Coimbatore</button>
+          <button onclick="quickFillOfficer('chennai_off', 'demo123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Chennai</button>
+          <button onclick="quickFillOfficer('madurai_off', 'demo123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Madurai</button>
+          <button onclick="quickFillOfficer('salem_off', 'demo123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Salem</button>
+          <button onclick="quickFillOfficer('tiruchirappalli_off', 'demo123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Tiruchirappalli</button>
+          <button onclick="quickFillOfficer('bengaluru_off', 'demo123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Bengaluru</button>
+          <button onclick="quickFillOfficer('delhi_off', 'demo123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">Delhi</button>
+          <button onclick="quickFillOfficer('admin', 'admin123')" class="text-xs px-2.5 py-1.5 rounded-lg bg-orange-100 text-orange-900 hover:bg-orange-200 font-bold">All Districts (State Admin)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISTRICT OFFICER DASHBOARD -->
+    <section id="officerDashboard" class="hidden space-y-6">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span id="officerDistrictBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">DISTRICT</span>
+          <span id="officerNameText" class="ml-2 font-bold text-slate-900"></span>
+          <span id="officerDeptText" class="ml-1 text-xs text-slate-500"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchOfficerTab('raise')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm">
+            + Raise / Store Token
+          </button>
+          <button onclick="loadOfficerDashboard()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold hover:bg-slate-200">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD NAVIGATION TABS -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+        <button id="tabBtnTriage" onclick="switchOfficerTab('triage')" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+          📑 Active Triage Feed
+        </button>
+        <button id="tabBtnRaise" onclick="switchOfficerTab('raise')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+          ➕ Generate &amp; Store Grievance Token
+        </button>
+        <button id="tabBtnHistory" onclick="switchOfficerTab('history')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+          📜 Token Registry &amp; Full History
+        </button>
+        <button id="tabBtnAdmin" onclick="switchOfficerTab('admin')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+          📊 Admin Token Dashboard
+        </button>
+      </div>
+
+      <!-- TAB 1: ACTIVE TRIAGE FEED -->
+      <div id="officerTriageTab" class="space-y-6">
+        <div id="officerKpis" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
+        <div id="newComplaintsBanner" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 flex flex-wrap items-center justify-between gap-2"></div>
+        <div id="clusterBanner" class="hidden p-4 rounded-2xl bg-red-50 border border-red-300 text-red-900"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-bold">District Bilingual Ticket Triage Feed</h2>
+              <span id="officerFilterCount" class="text-xs text-slate-500 font-semibold"></span>
+            </div>
+
+            <!-- Stage, District & Search Filter Controls -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div id="officerStatusPills" class="flex flex-wrap gap-1.5">
+                <button type="button" data-status-filter="" onclick="setStatusFilter('')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">All Stages</button>
+                <button type="button" data-status-filter="SUBMITTED" onclick="setStatusFilter('SUBMITTED')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">New (SUBMITTED)</button>
+                <button type="button" data-status-filter="IN_PROGRESS" onclick="setStatusFilter('IN_PROGRESS')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">In Progress</button>
+                <button type="button" data-status-filter="PENDING_VERIFY" onclick="setStatusFilter('PENDING_VERIFY')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Pending Verify</button>
+                <button type="button" data-status-filter="REOPENED" onclick="setStatusFilter('REOPENED')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Reopened</button>
+                <button type="button" data-status-filter="RESOLVED" onclick="setStatusFilter('RESOLVED')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Resolved</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="officerStatusFilter" onchange="onStatusSelectChange(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+                  <option value="">Stage: All</option>
+                  <option value="SUBMITTED">New (SUBMITTED)</option>
+                  <option value="IN_PROGRESS">In Progress (IN_PROGRESS)</option>
+                  <option value="PENDING_VERIFY">Pending Verify (PENDING_VERIFY)</option>
+                  <option value="REOPENED">Reopened / Escalated</option>
+                  <option value="RESOLVED">Resolved (RESOLVED)</option>
+                </select>
+                <div id="officerDistrictFilterWrap" class="hidden">
+                  <select id="officerDistrictFilter" onchange="onDistrictFilterChange(this.value)" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-950 text-xs font-semibold">
+                    <option value="">All Districts (Admin)</option>
+                    <option value="Coimbatore">Coimbatore</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Madurai">Madurai</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Delhi">Delhi</option>
+                  </select>
+                </div>
+                <input id="officerSearchInput" type="text" placeholder="Search ticket ID, citizen name/ID, ward..."
+                  oninput="onSearchFilterInput(this.value)"
+                  class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                <button type="button" onclick="clearOfficerFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div id="officerTicketList" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+              <h3 class="font-bold text-slate-900">Wispr Flow MCP Field Briefing Sync</h3>
+              <p class="text-xs text-slate-500">Syncs field inspection Scratchpad/Notetaker summaries (`api.wisprflow.ai/connect/mcp`).</p>
+              <input id="mcpWard" type="text" value="Ward 14" class="w-full px-3 py-1.5 border rounded-lg text-xs" />
+              <input id="mcpTitle" type="text" value="Valve Inspection (Wispr Scratchpad)" class="w-full px-3 py-1.5 border rounded-lg text-xs" />
+              <textarea id="mcpSummary" rows="2" class="w-full px-3 py-1.5 border rounded-lg text-xs">Main line inspection completed; coupling replacement scheduled.</textarea>
+              <button onclick="syncWisprBriefing()" class="w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
+                Sync Wispr Field Note
+              </button>
+              <div id="briefingList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+              <h3 class="font-bold text-slate-900">Vigilance Extortion Hotspots</h3>
+              <div id="vigilanceList" class="text-xs space-y-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: RAISE & STORE GRIEVANCE TOKEN SECTION -->
+      <div id="officerRaiseTab" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 max-w-3xl mx-auto space-y-5">
+          <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">OFFICIAL TOKEN DESK</span>
+              <h2 class="text-xl font-extrabold text-slate-900 pt-1">Raise &amp; Store Civic Grievance Token</h2>
+              <p class="text-xs text-slate-500">Generate an official tracking token on behalf of a citizen, phone call, or field inspection, and store it into the district ledger.</p>
+            </div>
+            <div class="text-right">
+              <span id="raiseOfficerBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg border border-indigo-200"></span>
+            </div>
+          </div>
+
+          <div id="tokenSuccessAlert" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 space-y-2"></div>
+
+          <form id="raiseTokenForm" onsubmit="event.preventDefault(); submitOfficerToken();" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-bold text-slate-700" for="tokenCitizenName">Citizen / Complainant Name</label>
+                <input id="tokenCitizenName" type="text" placeholder="e.g. Ramesh Kumar (or Walk-in Citizen)"
+                  class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700" for="tokenCitizenPhone">Citizen Phone Number (Optional)</label>
+                <input id="tokenCitizenPhone" type="tel" placeholder="e.g. +919876543210"
+                  class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500" />
+                <p class="text-[11px] text-slate-400 mt-0.5">If registered, token will auto-sync to their citizen account.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="text-xs font-bold text-slate-700" for="tokenDistrict">District</label>
+                <select id="tokenDistrict" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-medium">
+                  <option value="Coimbatore">Coimbatore</option>
+                  <option value="Chennai">Chennai</option>
+                  <option value="Madurai">Madurai</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Delhi">Delhi</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700" for="tokenWard">Ward Number / Name *</label>
+                <input id="tokenWard" type="text" value="Ward 14" required
+                  class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs font-medium" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700" for="tokenDepartment">Service Sector / Department *</label>
+                <select id="tokenDepartment" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-medium">
+                  <option value="Water Board">Water Board (TWAD / CMWSSB)</option>
+                  <option value="Electricity Board">Electricity Board (TANGEDCO / BESCOM)</option>
+                  <option value="Municipal Sanitation">Municipal Sanitation / Waste</option>
+                  <option value="Public Works (Roads)">Public Works (Roads &amp; Bridges)</option>
+                  <option value="Health &amp; Welfare">Health &amp; Welfare</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-bold text-slate-700" for="tokenUrgency">Urgency / Priority Tier</label>
+                <select id="tokenUrgency" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-medium">
+                  <option value="MEDIUM">MEDIUM (SLA 72 Hours)</option>
+                  <option value="HIGH">HIGH (SLA 24 Hours)</option>
+                  <option value="CRITICAL">CRITICAL (SLA 4 Hours)</option>
+                  <option value="LOW">LOW (SLA 7 Days)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700" for="tokenLandmark">Landmark / Specific Location</label>
+                <input id="tokenLandmark" type="text" placeholder="e.g. Near Gandhi Nagar Water Tank"
+                  class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-bold text-slate-700" for="tokenDescription">Grievance Problem Description *</label>
+              <textarea id="tokenDescription" rows="3" required placeholder="Describe the civic issue reported by citizen or observed in field inspection..."
+                class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <div>
+              <label class="text-xs font-bold text-slate-700" for="tokenOfficerNotes">Internal Officer Notes / Instructions</label>
+              <input id="tokenOfficerNotes" type="text" placeholder="e.g. Dispatched junior engineer for inspection"
+                class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-xs" />
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button type="button" onclick="document.getElementById('raiseTokenForm').reset()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">
+                Clear Form
+              </button>
+              <button id="submitTokenBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-md">
+                Generate &amp; Store Official Token
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: TOKEN REGISTRY & FULL HISTORY SECTION -->
+      <div id="officerHistoryTab" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Token Registry &amp; Grievance History</h2>
+              <p class="text-xs text-slate-500">Chronological history of all tokens stored and raised by Admin / Officer Desk and citizens, with complete audit trail.</p>
+            </div>
+            <button onclick="loadTokenHistory()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold hover:bg-slate-200">
+              Refresh History
+            </button>
+          </div>
+
+          <!-- History Summary KPIs -->
+          <div id="historyStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl border bg-slate-50">
+              <div class="text-[11px] font-semibold text-slate-500">Total Tokens</div>
+              <div id="histTotalCount" class="text-2xl font-extrabold text-slate-900">-</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-indigo-50 border-indigo-200">
+              <div class="text-[11px] font-semibold text-indigo-700">Raised by Admin / Officer Desk</div>
+              <div id="histOfficerCount" class="text-2xl font-extrabold text-indigo-900">-</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-orange-50 border-orange-200">
+              <div class="text-[11px] font-semibold text-orange-700">Citizen-Submitted</div>
+              <div id="histCitizenCount" class="text-2xl font-extrabold text-orange-900">-</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-emerald-50 border-emerald-200">
+              <div class="text-[11px] font-semibold text-emerald-700">Resolved History</div>
+              <div id="histResolvedCount" class="text-2xl font-extrabold text-emerald-900">-</div>
+            </div>
+          </div>
+
+          <!-- History Filter Controls -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="hFilterAll" onclick="setHistorySourceFilter('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">All Tokens</button>
+              <button id="hFilterOfficer" onclick="setHistorySourceFilter('officer_desk')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Raised by Officer Desk</button>
+              <button id="hFilterCitizen" onclick="setHistorySourceFilter('citizen')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Citizen Submissions</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="historyStatusSelect" onchange="loadTokenHistory()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium">
+                <option value="">All Statuses</option>
+                <option value="SUBMITTED">SUBMITTED</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="PENDING_VERIFY">PENDING_VERIFY</option>
+                <option value="RESOLVED">RESOLVED</option>
+                <option value="REOPENED">REOPENED / DISPUTED</option>
+              </select>
+              <input id="historySearchInput" type="text" placeholder="Search token ID, citizen, ward..."
+                oninput="onHistorySearch(this.value)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs w-48 sm:w-64" />
+            </div>
+          </div>
+
+          <!-- History Feed List -->
+          <div id="historyTokensList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ADMIN TOKEN DASHBOARD -->
+      <div id="officerAdminTab" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800">ADMIN DASHBOARD</span>
+              <h2 class="text-lg font-bold text-slate-900 pt-1">Admin Token Dashboard</h2>
+              <p class="text-xs text-slate-500">View all tokens raised by the admin/officer desk. Track status changes, assignments, and resolution history.</p>
+            </div>
+            <button onclick="loadAdminDashboard()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700">
+              Refresh Dashboard
+            </button>
+          </div>
+
+          <!-- Admin KPI Summary -->
+          <div id="adminKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="p-3 rounded-xl border bg-slate-50">
+              <div class="text-[11px] font-semibold text-slate-500">Total Admin Tokens</div>
+              <div id="adminTotalCount" class="text-2xl font-extrabold text-slate-900">0</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-amber-50 border-amber-200">
+              <div class="text-[11px] font-semibold text-amber-700">New / Submitted</div>
+              <div id="adminSubmittedCount" class="text-2xl font-extrabold text-amber-900">0</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-blue-50 border-blue-200">
+              <div class="text-[11px] font-semibold text-blue-700">Assigned &amp; In Progress</div>
+              <div id="adminInProgressCount" class="text-2xl font-extrabold text-blue-900">0</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-orange-50 border-orange-200">
+              <div class="text-[11px] font-semibold text-orange-700">Pending Verify</div>
+              <div id="adminPendingCount" class="text-2xl font-extrabold text-orange-900">0</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-emerald-50 border-emerald-200">
+              <div class="text-[11px] font-semibold text-emerald-700">Resolved</div>
+              <div id="adminResolvedCount" class="text-2xl font-extrabold text-emerald-900">0</div>
+            </div>
+            <div class="p-3 rounded-xl border bg-rose-50 border-rose-200">
+              <div class="text-[11px] font-semibold text-rose-700">Reopened / Escalated</div>
+              <div id="adminReopenedCount" class="text-2xl font-extrabold text-rose-900">0</div>
+            </div>
+          </div>
+
+          <!-- Admin Filter Bar -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setAdminFilter('')" class="admin-filter-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-600 text-white" data-filter="">All</button>
+              <button onclick="setAdminFilter('SUBMITTED')" class="admin-filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100" data-filter="SUBMITTED">Submitted</button>
+              <button onclick="setAdminFilter('IN_PROGRESS')" class="admin-filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100" data-filter="IN_PROGRESS">In Progress</button>
+              <button onclick="setAdminFilter('PENDING_VERIFY')" class="admin-filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100" data-filter="PENDING_VERIFY">Pending Verify</button>
+              <button onclick="setAdminFilter('RESOLVED')" class="admin-filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100" data-filter="RESOLVED">Resolved</button>
+              <button onclick="setAdminFilter('REOPENED')" class="admin-filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100" data-filter="REOPENED">Reopened</button>
+            </div>
+            <input id="adminSearchInput" type="text" placeholder="Search token ID, citizen, ward..."
+              oninput="onAdminSearch(this.value)"
+              class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+          </div>
+
+          <!-- Admin Token List -->
+          <div id="adminTokenList" class="space-y-3">
+            <div class="text-center text-sm text-slate-400 py-8">Click &ldquo;Refresh Dashboard&rdquo; to load admin-raised tokens.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TOKEN TIMELINE & AUDIT HISTORY MODAL -->
+    <div id="tokenHistoryModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+      <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+        <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold text-indigo-400">TOKEN AUDIT TRAIL</span>
+            <h3 id="modalTokenTitle" class="text-base font-extrabold text-white"></h3>
+          </div>
+          <button onclick="closeTokenModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2 py-1">✕</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-4">
+          <div id="modalTokenDetails" class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1"></div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Chronological Stage Timeline &amp; Events</h4>
+            <div id="modalTimelineEvents" class="space-y-3 border-l-2 border-indigo-200 ml-3 pl-4"></div>
+          </div>
+        </div>
+        <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+          <span id="modalPdfLinkWrap"></span>
+          <button onclick="closeTokenModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">Close</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/officer.js?v=12"></script>
+</body>
+</html>

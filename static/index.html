@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JanVaani — Voice-First Civic & Welfare OS for Bharat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Top Navigation & Provider Status -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center font-bold text-lg shadow">JV</div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">JanVaani</h1>
+          <p class="text-xs text-slate-300">Voice-First Civic &amp; Welfare OS for Bharat</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Portal Navigation">
+        <span id="citizenBadge" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-emerald-100"></span>
+        <button id="citizenLogoutBtn" onclick="citizenLogout()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600">
+          Logout
+        </button>
+        <a href="/"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-white/15 text-white border border-white/25">
+          Citizen Voice Portal
+        </a>
+        <a href="/my-complaints"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-orange-500 text-white hover:bg-orange-600">
+          My Complaints &amp; Status
+        </a>
+        <a href="/officer"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700">
+          District Officer Portal →
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- ==================== UNIFIED AUTHENTICATION GATE ==================== -->
+    <section id="citizenAuthGate" class="max-w-4xl mx-auto space-y-5 mb-8">
+      <!-- Dual Portal Segmented Switcher -->
+      <div class="flex items-center justify-center p-1.5 bg-slate-200/90 rounded-2xl max-w-md mx-auto shadow-inner border border-slate-300">
+        <button id="tabBtnCitizen" onclick="switchAuthTab('citizen')"
+          class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition shadow-sm bg-white text-slate-900 flex items-center justify-center gap-2">
+          <span>👤 Citizen Registration</span>
+        </button>
+        <button id="tabBtnAdmin" onclick="switchAuthTab('admin')"
+          class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+          <span>🏢 District Admin Login</span>
+        </button>
+      </div>
+
+      <!-- ================= PANE 1: CITIZEN REGISTRATION (USER ONLY REGISTRATION) ================= -->
+      <div id="authPaneCitizen" class="bg-white p-6 md:p-8 rounded-3xl shadow-md border border-slate-200 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200">
+              CITIZEN PORTAL · FAST REGISTRATION &amp; ACCESS
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Citizen Registration &amp; Voice Access</h2>
+            <p class="text-xs text-slate-500">Register in seconds with your name, phone, and district. Direct access to Government Grievance Desk — 100% Free (Rs 0 Fee).</p>
+          </div>
+          <button onclick="quickDemoCitizenLogin('revanth_demo', 'demo123', 'Coimbatore', 'Revanth Murugan', '+919876543210')"
+            class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+            <span>⚡ 1-Tap Quick Citizen Entry (Tamil · Revanth)</span>
+          </button>
+        </div>
+
+        <!-- Registration Form Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-700">Citizen Full Name</label>
+            <input id="regName" type="text" value="Revanth Murugan" placeholder="Enter Full Name (e.g. சரவணன் / Revanth)"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-700">Mobile Phone Number</label>
+            <input id="authPhone" type="tel" value="+919876543210" placeholder="+91 98765 43210"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-700">Select Your District</label>
+            <select id="authDistrict"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500 outline-none">
+              <option value="Coimbatore">District: Coimbatore (கோவை)</option>
+              <option value="Chennai">District: Chennai (சென்னை)</option>
+              <option value="Madurai">District: Madurai (மதுரை)</option>
+              <option value="Salem">District: Salem (சேலம்)</option>
+              <option value="Tiruchirappalli">District: Tiruchirappalli (திருச்சி)</option>
+              <option value="Tirunelveli">District: Tirunelveli (திருநெல்வேலி)</option>
+              <option value="Erode">District: Erode (ஈரோடு)</option>
+              <option value="Vellore">District: Vellore (வேலூர்)</option>
+              <option value="Thanjavur">District: Thanjavur (தஞ்சாவூர்)</option>
+              <option value="Kanchipuram">District: Kanchipuram (காஞ்சிபுரம்)</option>
+              <option value="Bengaluru">District: Bengaluru (கர்நாடகா)</option>
+              <option value="Delhi">District: Delhi (தேசிய தலைநகர்)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-700">Preferred Language</label>
+            <div id="regLangPills" class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="setPreferredRegLang('ta')" data-reg-lang="ta"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-100 text-orange-800 border-2 border-orange-400">
+                ⭐ தமிழ் (Tamil)
+              </button>
+              <button type="button" onclick="setPreferredRegLang('en')" data-reg-lang="en"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">
+                English
+              </button>
+              <button type="button" onclick="setPreferredRegLang('hi')" data-reg-lang="hi"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">
+                हिन्दी
+              </button>
+              <button type="button" onclick="setPreferredRegLang('te')" data-reg-lang="te"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">
+                తెలుగు
+              </button>
+              <button type="button" onclick="setPreferredRegLang('kn')" data-reg-lang="kn"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">
+                ಕನ್ನಡ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional User ID & Password (Default provided) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="font-semibold text-slate-600">Saved User ID</label>
+            <input id="regUserId" type="text" value="revanth01" placeholder="User ID"
+              class="w-full mt-1 px-3 py-1.5 border rounded-lg text-xs bg-white" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600">Password</label>
+            <input id="regPassword" type="password" value="demo123" placeholder="Password"
+              class="w-full mt-1 px-3 py-1.5 border rounded-lg text-xs bg-white" />
+          </div>
+        </div>
+
+        <p id="regErr" class="text-xs text-rose-600 font-semibold hidden"></p>
+
+        <!-- Big Primary CTA -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="registerCitizenAccount()"
+            class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Register &amp; Start Grievance Voice/Chat →</span>
+          </button>
+          <button onclick="loginCitizenAccount()"
+            class="py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+            Sign In Existing
+          </button>
+        </div>
+
+        <!-- Secondary Sign-In Options (Toggleable for returning users) -->
+        <div class="pt-2 border-t border-slate-100">
+          <button onclick="toggleCitizenSignIn()" class="text-xs text-indigo-600 font-semibold hover:underline flex items-center gap-1">
+            <span>⚙️ Returning citizen? Need Phone OTP verification or Google Login? (Click to view)</span>
+          </button>
+
+          <div id="citizenExistingLoginBox" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-slate-100">
+            <!-- OTP Box -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <h4 class="font-bold text-xs text-slate-800">Verify Mobile with OTP</h4>
+              <div class="flex gap-1.5">
+                <button onclick="sendCitizenOtp()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">
+                  Send OTP
+                </button>
+                <input id="authOtpCode" type="text" placeholder="6-digit OTP" class="flex-1 px-2 py-1.5 border rounded-lg text-xs" />
+                <button onclick="verifyCitizenOtp()" class="px-2.5 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-bold">
+                  Verify
+                </button>
+              </div>
+              <p id="otpHint" class="text-[11px] text-emerald-700 font-semibold hidden"></p>
+            </div>
+
+            <!-- Google Sign-in -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <h4 class="font-bold text-xs text-slate-800">Google Account</h4>
+              <input id="googleEmail" type="email" value="revanth.citizen@gmail.com" class="w-full px-2.5 py-1.5 border rounded-lg text-xs" />
+              <button onclick="googleCitizenLogin()" class="w-full py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100">
+                Continue with Google
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PANE 2: DISTRICT ADMIN LOGIN (LOGIN ONLY FOR ALL DISTRICTS) ================= -->
+      <div id="authPaneAdmin" class="hidden bg-white p-6 md:p-8 rounded-3xl shadow-md border border-slate-200 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 text-white">
+              ADMINISTRATION PORTAL · LOGIN ONLY FOR ALL DISTRICTS
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-2">District Officer &amp; Administrator Login</h2>
+            <p class="text-xs text-slate-500">Official login for District Collectors, Municipal Commissioners &amp; Grievance Officers across all districts.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            🔒 Official Pre-Authorized Desks
+          </span>
+        </div>
+
+        <!-- 1-Tap Quick District Admin Logins -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500">⚡ 1-Tap Quick District Officer Login:</label>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="quickAdminLogin('coimbatore_off', 'demo123')"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+              <span>🏢 Coimbatore Admin</span>
+            </button>
+            <button onclick="quickAdminLogin('chennai_off', 'demo123')"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+              <span>🏢 Chennai Admin</span>
+            </button>
+            <button onclick="quickAdminLogin('madurai_off', 'demo123')"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+              <span>🏢 Madurai Admin</span>
+            </button>
+            <button onclick="quickAdminLogin('salem_off', 'demo123')"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+              <span>🏢 Salem Admin</span>
+            </button>
+            <button onclick="quickAdminLogin('admin', 'admin123')"
+              class="px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-900 text-xs font-bold transition flex items-center gap-1.5">
+              <span>🌐 All Districts (State Admin)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- District Selection & Credentials Form -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-700">1. Select District</label>
+            <select id="adminDistrictSelect" onchange="onDistrictAdminSelect()"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none">
+              <option value="Coimbatore">Coimbatore District (கோவை)</option>
+              <option value="Chennai">Chennai District (சென்னை)</option>
+              <option value="Madurai">Madurai District (மதுரை)</option>
+              <option value="Salem">Salem District (சேலம்)</option>
+              <option value="Tiruchirappalli">Tiruchirappalli District (திருச்சி)</option>
+              <option value="Tirunelveli">Tirunelveli District (திருநெல்வேலி)</option>
+              <option value="Erode">Erode District (ஈரோடு)</option>
+              <option value="Vellore">Vellore District (வேலூர்)</option>
+              <option value="Thanjavur">Thanjavur District (தஞ்சாவூர்)</option>
+              <option value="Kanchipuram">Kanchipuram District (காஞ்சிபுரம்)</option>
+              <option value="Bengaluru">Bengaluru District (BBMP)</option>
+              <option value="Delhi">Delhi District (MCD)</option>
+              <option value="ALL">🌐 All Districts (State Nodal Central)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-700">2. Officer / Admin ID</label>
+            <input id="adminOfficerId" type="text" value="coimbatore_off" placeholder="e.g. coimbatore_off"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none font-mono" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-700">3. Admin Password</label>
+            <input id="adminPassword" type="password" value="demo123" placeholder="Password"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none" />
+            <p class="text-[11px] text-slate-500">Universal password for all districts: <strong class="text-slate-800">demo123</strong> (or <strong class="text-slate-800">admin123</strong> for Central)</p>
+          </div>
+        </div>
+
+        <p id="adminLoginErr" class="text-xs text-rose-600 font-semibold hidden"></p>
+
+        <!-- Login CTA -->
+        <div class="pt-2">
+          <button onclick="submitDistrictAdminLogin()"
+            class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Sign In to District Admin Dashboard →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CITIZEN VOICE PORTAL ==================== -->
+    <section id="citizenTab" class="hidden space-y-6">
+      <!-- Citizen Profile & Civic / Stage Credit Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Citizen Profile + Optional KYC -->
+        <div id="citizenProfileCard" class="lg:col-span-5 bg-white p-5 rounded-3xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">CITIZEN PROFILE</span>
+            <span id="kycStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700">Phone / Google Verified</span>
+          </div>
+          <div>
+            <h2 id="profileFullName" class="text-xl font-extrabold text-slate-900">—</h2>
+            <p id="profileIdentity" class="text-xs text-slate-500 mt-0.5">—</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span>District: <strong id="profileDistrict" class="text-slate-900">—</strong></span>
+            <span id="profileLastSync" class="text-emerald-700 font-medium">Live sync: active</span>
+          </div>
+          <!-- Inline Optional Simple KYC Form -->
+          <div id="kycFormBox" class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Optional Simple KYC (Not Compulsory · +50 Civic Credit)</div>
+            <div class="flex flex-wrap gap-2">
+              <input id="kycName" type="text" placeholder="Full Name" class="flex-1 min-w-[120px] px-2.5 py-1.5 border rounded-lg text-xs" />
+              <input id="kycLast4" type="text" maxlength="4" placeholder="Last 4 Aadhaar" class="w-28 px-2.5 py-1.5 border rounded-lg text-xs" />
+              <button onclick="submitOptionalKyc()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                Verify KYC
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Stage / Civic Credit Score Card -->
+        <div id="civicCreditCard" class="lg:col-span-7 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-5 rounded-3xl shadow-md border border-slate-700 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Stage &amp; Civic Credit Score</span>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="creditTotalPoints" class="text-4xl font-extrabold text-white">0</span>
+                <span class="text-xs text-slate-300">points</span>
+                <span id="creditKycBonus" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-200">+0 KYC Bonus</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Earn +10 per complaint, +25 per verified resolution, +50 optional KYC (<span id="creditTotalTickets">0</span> complaints)</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-300 block">Badge Tier</span>
+              <span id="creditBadgeTier" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-extrabold bg-orange-300 text-slate-900">
+                Bronze
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/10 text-center">
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-slate-300">Raised</div>
+              <div id="creditCountSubmitted" class="text-lg font-bold">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-slate-300">In Progress</div>
+              <div id="creditCountInProgress" class="text-lg font-bold">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-amber-300">Verify</div>
+              <div id="creditCountPendingVerify" class="text-lg font-bold text-amber-300">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-emerald-300">Completed</div>
+              <div id="creditCountResolved" class="text-lg font-bold text-emerald-300">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Personal Complaints & Live 4-Stage Tracker -->
+      <div id="myComplaintsPanel" class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">My Personal Complaints &amp; Live 4-Stage Tracker</h3>
+            <p class="text-xs text-slate-500">Synchronized with My Complaints. Confirm fixed or dispute whenever an officer marks work done.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/my-complaints" class="px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-xs font-semibold hover:bg-orange-100">
+              Full Page View →
+            </a>
+            <button onclick="refreshMyDashboard()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">
+              Refresh
+            </button>
+          </div>
+        </div>
+        <div id="myTicketsList" class="text-xs text-slate-600 space-y-3">
+          No complaints raised yet. Speak below to raise your first complaint.
+        </div>
+      </div>
+      <!-- STEP 1: LANGUAGE-FIRST WELCOME GATE -->
+      <div id="languageGate" class="bg-gradient-to-br from-slate-900 via-slate-800 to-orange-950 text-white p-8 rounded-3xl shadow-lg border border-slate-700 space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-orange-500/20 text-orange-300 border border-orange-400/30">
+            STEP 1 · CHOOSE YOUR LANGUAGE
+          </span>
+          <h2 class="text-2xl md:text-3xl font-extrabold">Which language do you prefer to speak?</h2>
+          <p class="text-sm text-slate-300">
+            Select your language once — JanVaani will listen, ask follow-ups, and send your complaint directly to the Government Department in that language.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-4xl mx-auto">
+          <button onclick="selectLanguage('ta')" class="p-4 rounded-2xl bg-orange-600/30 hover:bg-orange-500 border-2 border-orange-400 ring-2 ring-orange-500/50 shadow-md transition text-center space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-orange-500 text-white">Recommended</span>
+            <div class="text-2xl font-black">தமிழ்</div>
+            <div class="text-xs text-orange-200">Tamil (குரல்வழி)</div>
+          </button>
+          <button onclick="selectLanguage('en')" class="p-4 rounded-2xl bg-white/10 hover:bg-orange-500 border border-white/20 transition text-center space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-slate-300">Default</span>
+            <div class="text-2xl font-bold">English</div>
+            <div class="text-xs text-slate-200">Indian English</div>
+          </button>
+          <button onclick="selectLanguage('hi')" class="p-4 rounded-2xl bg-white/10 hover:bg-orange-500 border border-white/20 transition text-center space-y-1">
+            <div class="text-xl font-bold">हिन्दी</div>
+            <div class="text-xs text-slate-200">Hindi / Hinglish</div>
+          </button>
+          <button onclick="selectLanguage('te')" class="p-4 rounded-2xl bg-white/10 hover:bg-orange-500 border border-white/20 transition text-center space-y-1">
+            <div class="text-xl font-bold">తెలుగు</div>
+            <div class="text-xs text-slate-200">Telugu</div>
+          </button>
+          <button onclick="selectLanguage('kn')" class="p-4 rounded-2xl bg-white/10 hover:bg-orange-500 border border-white/20 transition text-center space-y-1">
+            <div class="text-xl font-bold">ಕನ್ನಡ</div>
+            <div class="text-xs text-slate-200">Kannada</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: ACTIVE LANGUAGE WORKSPACE (Shown after language selection, or toggleable) -->
+      <div id="citizenWorkspace" class="hidden space-y-6">
+      <!-- 5-Step Guided Flow Progress Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200 text-xs font-semibold text-center">
+        <div id="step1" class="p-2 rounded-xl bg-orange-500 text-white">1. Problem &amp; Sector</div>
+        <div id="step2" class="p-2 rounded-xl bg-slate-100 text-slate-600">2. Days &amp; Description</div>
+        <div id="step3" class="p-2 rounded-xl bg-slate-100 text-slate-600">3. Location &amp; Phone</div>
+        <div id="step4" class="p-2 rounded-xl bg-slate-100 text-slate-600">4. Sent to Officer</div>
+        <div id="step5" class="p-2 rounded-xl bg-slate-100 text-slate-600 col-span-2 sm:col-span-1">5. Verification</div>
+      </div>
+
+      <!-- Conversational Chat Stream -->
+      <div id="conversationChatBox" class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden space-y-0">
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center font-bold text-sm shadow">JV</div>
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                JanVaani Conversational Assistant
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              </h3>
+              <p id="chatSubTitle" class="text-xs text-slate-300">Voice-First · Zero Forms · Speaks Spoken Response in Your Language</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="replayLastAudio()" id="replayAudioBtn" class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-semibold flex items-center gap-1">
+              🔊 Replay Voice
+            </button>
+            <button onclick="resetConversation()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">
+              Clear Chat
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Stream -->
+        <div id="chatStream" class="p-4 md:p-6 space-y-3.5 max-h-[380px] overflow-y-auto bg-slate-50/70 text-sm">
+          <!-- Dynamically populated AI and User bubbles -->
+        </div>
+
+        <!-- Quick Turn Suggestions -->
+        <div id="chatSuggestions" class="px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500 font-semibold">Quick Options:</span>
+          <!-- Dynamic suggestion pills -->
+        </div>
+      </div>
+
+      <!-- Accessibility & Privacy Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="showLanguageGate()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">
+            Change Language
+          </button>
+          <label class="text-sm font-semibold text-slate-700" for="langSelect">Active Language:</label>
+          <select id="langSelect" onchange="selectLanguage(this.value)" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-semibold">
+            <option value="hi">Hindi / Hinglish (हिन्दी)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="te">Telugu (తెలుగు)</option>
+            <option value="kn">Kannada (ಕನ್ನಡ)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="slowTtsToggle" type="checkbox" class="w-4 h-4 accent-orange-500" />
+            <span>Elderly Slow Voice (0.85x)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="ephemeralToggle" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            <span class="font-medium text-emerald-700">Ephemeral Privacy Mode</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Primary Voice Intake & Live Ticket Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: 1-Tap Mic + Wispr Dictation -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Speak Your Civic Request</h2>
+              <p class="text-sm text-slate-500">Zero forms. Natural speech with mid-sentence self-corrections.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Official Fee: Rs 0
+            </span>
+          </div>
+
+          <!-- Giant 1-Tap Mic Button + Waveform -->
+          <div class="flex flex-col items-center justify-center py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-3">
+            <button id="micBtn" onclick="toggleRecording()"
+              class="w-24 h-24 rounded-full bg-gradient-to-br from-orange-500 to-amber-600 text-white font-bold shadow-lg flex flex-col items-center justify-center hover:scale-105 transition">
+              <span class="text-2xl">MIC</span>
+              <span id="micLabel" class="text-xs mt-1">Tap to Speak</span>
+            </button>
+            <canvas id="waveformCanvas" width="360" height="44" class="rounded bg-white border border-slate-200"></canvas>
+            <p id="micStatus" class="text-xs text-slate-500">Tap microphone to speak in your language (or use Wispr Flow below)</p>
+
+            <div id="evidenceBox" class="flex flex-wrap items-center justify-center gap-2 text-xs p-2 rounded-xl">
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium">
+                Attach Proof (Photo / Video / File)
+                <input id="photoInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt" class="hidden" onchange="onPhotoSelected()" />
+              </label>
+              <button id="uploadEvidenceBtn" onclick="uploadEvidenceOnly()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">
+                Analyze &amp; Submit Evidence
+              </button>
+              <button id="skipEvidenceBtn" onclick="skipEvidence()" class="hidden px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300">
+                Skip Evidence
+              </button>
+              <span id="photoName" class="text-slate-500"></span>
+            </div>
+          </div>
+
+          <!-- Wispr Flow Hands-Free Dictation Bar -->
+          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wide text-indigo-800">
+                Wispr Flow Hands-Free Dictation Bar (Auto-submits on 1.2s pause)
+              </span>
+              <button onclick="submitWisprText()" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
+                Send Now
+              </button>
+            </div>
+            <input id="wisprInput" type="text"
+              placeholder="Click here &amp; press your Wispr Flow hotkey, or type a Hindi/Tamil/English query..."
+              class="w-full px-3 py-2.5 rounded-lg border border-indigo-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- Quick Demo Presets (Dynamically Localized per Active Language Model) -->
+          <div class="space-y-1.5">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Quick Voice Demo Presets:</p>
+            <div id="quickPresetsRow" class="flex flex-wrap gap-2">
+              <button onclick="runPreset('எங்கள் பகுதியில் 3 நாட்களாக குடிநீர் விநியோகம் இல்லை')"
+                class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+                1. குடிநீர் பிரச்சனை
+              </button>
+              <button onclick="runPreset('வார்டு 12, காந்தி நகர் பள்ளி அருகில், போன் 9876543210')"
+                class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+                2. வார்டு &amp; தொலைபேசி
+              </button>
+              <button onclick="runPreset('எங்கள் தெரு மின்மாற்றியில் தீப்பொறி வருகிறது, வார்டு 7')"
+                class="text-xs px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700">
+                3. அவசர மின் ஆபத்து
+              </button>
+            </div>
+          </div>
+
+          <!-- Self-Correction Diff & Spoken Reply -->
+          <div id="replyBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div id="heardBox" class="hidden text-xs bg-white/80 p-2 rounded-lg border border-emerald-200 text-slate-700">
+              <span class="font-bold text-slate-900">You Said:</span> <span id="heardText"></span>
+            </div>
+            <div id="diffChips" class="hidden flex flex-wrap items-center gap-2 text-xs"></div>
+            <p class="text-xs font-semibold text-emerald-800 uppercase">JanVaani Spoken Response:</p>
+            <p id="replyText" class="text-sm font-medium text-slate-900"></p>
+            <div id="metaBadges" class="flex flex-wrap gap-2 text-xs text-slate-600"></div>
+            <audio id="replyAudio" controls class="w-full hidden mt-2"></audio>
+          </div>
+        </div>
+
+        <!-- Right: Live Auto-Filling Civic Ticket Card -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900">Live Civic Ticket Card</h2>
+            <span id="ticketStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+              AWAITING VOICE
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">Tracking ID</div>
+              <div id="cardTrackingId" class="font-bold text-slate-900">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">Department</div>
+              <div id="cardDept" class="font-bold text-slate-900">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">District &amp; Ward</div>
+              <div id="cardWard" class="font-bold text-slate-900">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">Landmark</div>
+              <div id="cardLandmark" class="font-bold text-slate-900">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">Urgency &amp; SLA</div>
+              <div id="cardUrgency" class="font-bold text-slate-900">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">Statutory Fee</div>
+              <div class="font-bold text-emerald-700">Rs 0 (Free)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">When It Occurred</div>
+              <div id="cardWhen" class="text-xs font-bold text-slate-900">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border">
+              <div class="text-xs text-slate-500">Evidence &amp; Timestamp Analysis</div>
+              <div id="cardEvidence" class="text-xs font-semibold text-slate-800">Pending proof upload</div>
+            </div>
+          </div>
+
+          <div id="ticketActions" class="hidden space-y-2 pt-2">
+            <a id="downloadPdfBtn" href="#" target="_blank"
+              class="block text-center w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+              Download Bilingual Official Petition PDF
+            </a>
+            <div id="verifyLockBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+              <p class="text-xs font-bold text-amber-900">Anti-Paper-Closure Lock: Officer marked work done. Confirm?</p>
+              <div class="flex gap-2">
+                <button onclick="citizenVerify(true)" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+                  Confirm Fixed (Haan)
+                </button>
+                <button onclick="citizenVerify(false)" class="flex-1 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold">
+                  Dispute / Reopen (Nahi)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supporting Citizen Modules: Schemes/eKYC, 2G Simulator, Bribe Shield -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Proactive Schemes & eKYC Medic -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-bold text-slate-900">Welfare Schemes &amp; eKYC Medic</h3>
+          <p class="text-xs text-slate-500">Proactive Once-Only life-event alerts + Aadhaar/NPCI mismatch PDF.</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="simulateLifeEvent('turned_60')" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-semibold">
+              Simulate Life Event: Turned 60
+            </button>
+            <a href="/api/tickets/npci-correction/pdf" target="_blank"
+              class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+              NPCI Correction PDF
+            </a>
+          </div>
+          <div id="schemeResult" class="text-xs text-slate-700 space-y-1"></div>
+        </div>
+
+        <!-- 2G Missed-Call Simulator -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-bold text-slate-900">2G Feature-Phone Missed-Call Bridge</h3>
+          <p class="text-xs text-slate-500">Zero-data 1-ring missed call triggers instant voice callback + SMS.</p>
+          <input id="sim2gPhone" type="text" value="+919876543210" class="w-full px-3 py-1.5 border rounded-lg text-xs" />
+          <input id="sim2gQuery" type="text" value="Ward 14 mein Gandhi Nagar ke paas paani nahi aa raha" class="w-full px-3 py-1.5 border rounded-lg text-xs" />
+          <button onclick="simulate2GCall()" class="w-full py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+            Simulate 2G Missed Call
+          </button>
+          <div id="sim2gResult" class="text-xs text-slate-700"></div>
+        </div>
+
+        <!-- Anti-Middleman Bribe Shield -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-bold text-slate-900">Dalaal-Proof Anonymous Bribe Ping</h3>
+          <p class="text-xs text-slate-500">Zero PII stored. Reports extortion hotspots to Vigilance.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="bribeWard" type="text" value="Ward 14" class="px-2.5 py-1.5 border rounded-lg text-xs" />
+            <input id="bribeAmt" type="number" value="500" class="px-2.5 py-1.5 border rounded-lg text-xs" />
+          </div>
+          <input id="bribeOffice" type="text" value="Ration / eKYC Desk" class="w-full px-2.5 py-1.5 border rounded-lg text-xs" />
+          <button onclick="submitBribePing()" class="w-full py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold">
+            Send Anonymous Bribe Alert
+          </button>
+          <div id="bribeResult" class="text-xs text-emerald-700 font-medium"></div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>

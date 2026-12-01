@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JanVaani — My Complaints, Live Stage &amp; Civic Credit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center font-bold text-lg shadow">JV</div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">JanVaani — My Complaints &amp; Civic Credit</h1>
+          <p class="text-xs text-slate-300">Live 4-Stage Grievance Tracker &amp; Citizen Verification</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Portal Navigation">
+        <span id="mcCitizenBadge" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-emerald-100"></span>
+        <a href="/" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">
+          ← Citizen Voice Portal
+        </a>
+        <a href="/my-complaints" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-orange-500 text-white">
+          My Complaints
+        </a>
+        <a href="/officer" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">District Officer Portal →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <!-- Not Signed In State -->
+    <section id="mcAuthRequired" class="hidden max-w-xl mx-auto bg-white p-8 rounded-3xl shadow-md border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-xl">!</div>
+      <h2 class="text-xl font-extrabold text-slate-900">Sign In Required</h2>
+      <p class="text-sm text-slate-600">
+        Please sign in on the Citizen Voice Portal first so we can load your personal complaints, live officer progress, and Civic Credit score.
+      </p>
+      <a href="/" class="inline-block px-6 py-3 rounded-xl bg-orange-500 text-white font-bold text-sm hover:bg-orange-600">
+        Go to Citizen Voice Portal to Sign In
+      </a>
+    </section>
+
+    <!-- Signed-In Dashboard -->
+    <section id="mcDashboard" class="hidden space-y-6">
+      <!-- Profile + Civic Credit Score Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">CITIZEN PROFILE</span>
+            <span id="mcKycBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700">Verified</span>
+          </div>
+          <div>
+            <h2 id="mcName" class="text-xl font-extrabold text-slate-900">—</h2>
+            <p id="mcContact" class="text-xs text-slate-500 mt-0.5">—</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+            <span>District: <strong id="mcDistrict" class="text-slate-900">—</strong></span>
+            <span id="mcLastSync" class="text-emerald-700 font-medium">Live sync: every 5s</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 rounded-3xl shadow-md border border-slate-700 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Civic Credit Score</span>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="mcTotalPoints" class="text-4xl font-extrabold text-white">0</span>
+                <span class="text-xs text-slate-300">points</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-300 block">Badge Tier</span>
+              <span id="mcBadgeTier" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-900">
+                Bronze
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 pt-2 border-t border-white/10 text-center">
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-slate-300">Raised</div>
+              <div id="mcCountSubmitted" class="text-lg font-bold">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-slate-300">In Progress</div>
+              <div id="mcCountInProgress" class="text-lg font-bold">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-amber-300">Verify</div>
+              <div id="mcCountPendingVerify" class="text-lg font-bold text-amber-300">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white/10">
+              <div class="text-[11px] text-emerald-300">Completed</div>
+              <div id="mcCountResolved" class="text-lg font-bold text-emerald-300">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complaints List Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">My Complaints &amp; Live Stage</h3>
+          <p class="text-xs text-slate-500">Auto-refreshes every 5 seconds. Confirm or dispute when an officer marks a ticket finished.</p>
+        </div>
+        <button onclick="loadMyComplaints()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 shadow-sm">
+          Refresh Now
+        </button>
+      </div>
+
+      <!-- Tickets Container -->
+      <div id="mcTicketsContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <script src="/static/my_complaints.js?v=11"></script>
+</body>
+</html>

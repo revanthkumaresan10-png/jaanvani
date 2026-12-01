@@ -1,0 +1,9 @@
+name = "janvaani"
+compatibility_date = "2026-11-29"
+pages_build_output_dir = "static"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "janvaani-db"
+database_id = "eb2e1ffa-42af-4ad3-8d42-9278ab821c0a"
+migrations_dir = "./data"
